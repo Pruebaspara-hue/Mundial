@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>
+        Simulador Mundial 2026
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+    <header>
+
+        <h1>
+            ⚽ Simulador Mundial FIFA 2026
+        </h1>
+
+    </header>
+
+    <button id="btnSimular">
+
+        Simular Mundial
+
+    </button>
+
+    <div id="resultado"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script>
+
+        $("#btnSimular").click(function(){
+
+            $("#resultado").html(
+                "<h2>⏳ Simulando Mundial...</h2>"
+            );
+
+            $.ajax({
+
+                url: "/simular",
+
+                type: "GET",
+
+                success: function(data){
+
+                    let html = "";
+
+                    html += `
+                        <h2>
+                            📊 Predicciones cargadas desde la API:
+                            ${data.total_predicciones}
+                        </h2>
+                    `;
+
+                    // ==========================
+                    // FASE DE GRUPOS
+                    // ==========================
+
+                    html += `
+                        <h2>
+                            ⚽ Fase de Grupos
+                        </h2>
+                    `;
+
+                    data.grupos.forEach(function(grupo){
+
+                        html += `
+                            <div class="grupo">
+
+                                <h3>
+                                    ${grupo.grupo}
+                                </h3>
+
+                                <table>
+
+                                    <tr>
+
+                                        <th>Equipo</th>
+                                        <th>PJ</th>
+                                        <th>PG</th>
+                                        <th>PE</th>
+                                        <th>PP</th>
+                                        <th>GF</th>
+                                        <th>GC</th>
+                                        <th>DG</th>
+                                        <th>PTS</th>
+
+                                    </tr>
+                        `;
+
+                        grupo.tabla.forEach(function(equipo){
+
+                            html += `
+                                <tr>
+
+                                    <td>${equipo[0]}</td>
+
+                                    <td>${equipo[1].PJ}</td>
+
+                                    <td>${equipo[1].PG}</td>
+
+                                    <td>${equipo[1].PE}</td>
+
+                                    <td>${equipo[1].PP}</td>
+
+                                    <td>${equipo[1].GF}</td>
+
+                                    <td>${equipo[1].GC}</td>
+
+                                    <td>${equipo[1].DG}</td>
+
+                                    <td>${equipo[1].PTS}</td>
+
+                                </tr>
+                            `;
+                        });
+
+                        html += `
+                                </table>
+
+                                <h4>
+                                    Resultados
+                                </h4>
+                        `;
+
+                        grupo.partidos.forEach(function(partido){
+
+                            html += `
+                                <p>
+
+                                    ${partido.local}
+
+                                    ${partido.goles_local}
+
+                                    -
+
+                                    ${partido.goles_visitante}
+
+                                    ${partido.visitante}
+
+                                </p>
+                            `;
+                        });
+
+                        html += `
+                            <p>
+
+                                ✅ Clasificados:
+
+                                <b>
+                                    ${grupo.clasificados[0]}
+                                </b>
+
+                                y
+
+                                <b>
+                                    ${grupo.clasificados[1]}
+                                </b>
+
+                            </p>
+
+                            <hr>
+
+                        `;
+                    });
+
+                    // ==========================
+                    // OCTAVOS
+                    // ==========================
+
+                    html += `
+                        <h2>
+                            🏆 Octavos de Final
+                        </h2>
+                    `;
+
+                    data.octavos.forEach(function(partido){
+
+                        html += `
+                            <p>
+
+                                ${partido.equipo1}
+
+                                ${partido.goles1}
+
+                                -
+
+                                ${partido.goles2}
+
+                                ${partido.equipo2}
+
+                                ➜
+
+                                <b>
+                                    ${partido.ganador}
+                                </b>
+
+                            </p>
+                        `;
+                    });
+
+                    // ==========================
+                    // CUARTOS
+                    // ==========================
+
+                    html += `
+                        <h2>
+                            🎯 Cuartos de Final
+                        </h2>
+                    `;
+
+                    data.cuartos.forEach(function(partido){
+
+                        html += `
+                            <p>
+
+                                ${partido.equipo1}
+
+                                ${partido.goles1}
+
+                                -
+
+                                ${partido.goles2}
+
+                                ${partido.equipo2}
+
+                                ➜
+
+                                <b>
+                                    ${partido.ganador}
+                                </b>
+
+                            </p>
+                        `;
+                    });
+
+                    // ==========================
+                    // SEMIFINALES
+                    // ==========================
+
+                    html += `
+                        <h2>
+                            🔥 Semifinales
+                        </h2>
+                    `;
+
+                    data.semifinales.forEach(function(partido){
+
+                        html += `
+                            <p>
+
+                                ${partido.equipo1}
+
+                                ${partido.goles1}
+
+                                -
+
+                                ${partido.goles2}
+
+                                ${partido.equipo2}
+
+                                ➜
+
+                                <b>
+                                    ${partido.ganador}
+                                </b>
+
+                            </p>
+                        `;
+                    });
+
+                    // ==========================
+                    // TERCER LUGAR
+                    // ==========================
+
+                    html += `
+                        <h2>
+                            🥉 Partido por el Tercer Lugar
+                        </h2>
+
+                        <p>
+
+                            ${data.tercer_lugar.equipo1}
+
+                            ${data.tercer_lugar.goles1}
+
+                            -
+
+                            ${data.tercer_lugar.goles2}
+
+                            ${data.tercer_lugar.equipo2}
+
+                            ➜
+
+                            <b>
+                                ${data.tercer_lugar.ganador}
+                            </b>
+
+                        </p>
+                    `;
+
+                    // ==========================
+                    // FINAL
+                    // ==========================
+
+                    html += `
+                        <h2>
+                            🏅 Gran Final
+                        </h2>
+
+                        <p>
+
+                            ${data.final.equipo1}
+
+                            ${data.final.goles1}
+
+                            -
+
+                            ${data.final.goles2}
+
+                            ${data.final.equipo2}
+
+                        </p>
+                    `;
+
+                    // ==========================
+                    // CAMPEON
+                    // ==========================
+
+                    html += `
+                        <div class="campeon">
+
+                            <h1>
+
+                                👑 CAMPEÓN DEL MUNDIAL 2026
+
+                            </h1>
+
+                            <h1>
+
+                                🏆 ${data.campeon}
+
+                            </h1>
+
+                        </div>
+                    `;
+
+                    $("#resultado").html(html);
+
+                },
+
+                error: function(){
+
+                    $("#resultado").html(
+
+                        "<h2>Error al simular el Mundial</h2>"
+
+                    );
+
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>
